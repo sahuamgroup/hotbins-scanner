@@ -14,11 +14,16 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #101827;
+}
+
+body {
   padding: 18px;
   min-height: 100vh;
-  background: #101827;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
@@ -55,47 +60,53 @@ body {
   margin-bottom: 22px;
 }
 
-/* LECTOR: OCULTO HASTA ACTIVAR LA CÁMARA */
+/* EL LECTOR NO OCUPA ESPACIO CUANDO ESTA APAGADO */
 #reader {
-  display: none;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-  background: transparent;
-  min-height: 0;
-  margin-top: 15px;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
 }
 
+/* SOLO APARECE AL ENCENDER LA CAMARA */
 #reader.active {
-  display: block;
-  min-height: 180px;
-  background: #101827;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 180px !important;
+  max-height: none !important;
+  margin: 15px 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  background: #101827 !important;
+  border-radius: 12px;
 }
 
 #reader video {
+  display: block !important;
   width: 100% !important;
-  object-fit: cover;
+  max-width: 100% !important;
+  object-fit: cover !important;
   border-radius: 12px;
+}
+
+/* EVITA FONDOS BLANCOS INTERNOS */
+#reader,
+#reader *,
+#reader__scan_region,
+#reader__dashboard {
+  background-color: transparent !important;
 }
 
 #reader img {
   display: none !important;
-}
-
-#reader__scan_region {
-  background: transparent !important;
-}
-
-#reader__dashboard {
-  color: white !important;
-}
-
-#reader__dashboard_section_csr button {
-  background: #D5AD55 !important;
-  color: #101827 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  padding: 8px 12px !important;
 }
 
 #status {
@@ -149,6 +160,7 @@ button {
 #stop {
   background: #46546a;
   color: white;
+  display: none;
 }
 
 .footer {
@@ -189,7 +201,7 @@ button {
     INICIAR CÁMARA
   </button>
 
-  <button id="stop" onclick="stopCamera()" style="display:none;">
+  <button id="stop" onclick="stopCamera()">
     DETENER CÁMARA
   </button>
 
@@ -285,7 +297,7 @@ async function startCamera() {
     scannerRunning = true;
 
     statusBox.textContent =
-      'CÁMARA ACTIVA. Pasa un código de barras para contabilizarlo.';
+      'CÁMARA ACTIVA. Pasa un código para contabilizarlo.';
 
     document.getElementById('start').style.display = 'none';
     document.getElementById('stop').style.display = 'block';
@@ -312,8 +324,6 @@ function onCodeDetected(code) {
   const cleanCode = code.trim();
   const now = Date.now();
 
-  // Evita contar varias veces una misma etiqueta
-  // mientras permanece delante de la cámara.
   if (
     cleanCode === lastCode &&
     now - lastScanTime < 1800
@@ -338,7 +348,6 @@ function onCodeDetected(code) {
     navigator.vibrate(150);
   }
 
-  // Envía el código a la ventana principal.
   if (window.opener && !window.opener.closed) {
 
     window.opener.postMessage({
@@ -358,7 +367,6 @@ function onCodeDetected(code) {
 
   }
 
-  // Permite continuar leyendo códigos.
   setTimeout(() => {
     processing = false;
   }, 700);
