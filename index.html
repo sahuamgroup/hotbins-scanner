@@ -55,16 +55,47 @@ body {
   margin-bottom: 22px;
 }
 
+/* LECTOR: OCULTO HASTA ACTIVAR LA CÁMARA */
 #reader {
+  display: none;
   width: 100%;
   overflow: hidden;
   border-radius: 12px;
-  background: #fff;
-  min-height: 100px;
+  background: transparent;
+  min-height: 0;
+  margin-top: 15px;
+}
+
+#reader.active {
+  display: block;
+  min-height: 180px;
+  background: #101827;
 }
 
 #reader video {
+  width: 100% !important;
   object-fit: cover;
+  border-radius: 12px;
+}
+
+#reader img {
+  display: none !important;
+}
+
+#reader__scan_region {
+  background: transparent !important;
+}
+
+#reader__dashboard {
+  color: white !important;
+}
+
+#reader__dashboard_section_csr button {
+  background: #D5AD55 !important;
+  color: #101827 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
 }
 
 #status {
@@ -120,12 +151,6 @@ button {
   color: white;
 }
 
-#rescan {
-  background: #16834b;
-  color: white;
-  display: none;
-}
-
 .footer {
   margin-top: 22px;
   color: #8492a6;
@@ -164,12 +189,8 @@ button {
     INICIAR CÁMARA
   </button>
 
-  <button id="stop" onclick="stopCamera()">
+  <button id="stop" onclick="stopCamera()" style="display:none;">
     DETENER CÁMARA
-  </button>
-
-  <button id="rescan" onclick="resetScanner()">
-    ESCANEAR OTRO CÓDIGO
   </button>
 
   <div class="footer">
@@ -180,14 +201,15 @@ button {
 </main>
 
 <script>
-
 let scanner = null;
-let processing = false;
 let scannerRunning = false;
 let lastCode = '';
+let lastScanTime = 0;
+let processing = false;
 
 const statusBox = document.getElementById('status');
 const lastCodeBox = document.getElementById('lastCode');
+const readerBox = document.getElementById('reader');
 
 const formats = [
   Html5QrcodeSupportedFormats.CODE_128,
@@ -229,7 +251,7 @@ function beep() {
 
 async function startCamera() {
 
-  if (scannerRunning || processing) return;
+  if (scannerRunning) return;
 
   try {
 
@@ -238,6 +260,8 @@ async function startCamera() {
     if (!window.Html5Qrcode) {
       throw new Error('No se pudo cargar el lector de códigos.');
     }
+
+    readerBox.classList.add('active');
 
     scanner = new Html5Qrcode('reader', {
       formatsToSupport: formats,
@@ -261,11 +285,14 @@ async function startCamera() {
     scannerRunning = true;
 
     statusBox.textContent =
-      'CÁMARA ACTIVA. Enfoca cualquier código de barras o QR.';
+      'CÁMARA ACTIVA. Pasa un código de barras para contabilizarlo.';
 
     document.getElementById('start').style.display = 'none';
+    document.getElementById('stop').style.display = 'block';
 
   } catch (error) {
+
+    readerBox.classList.remove('active');
 
     statusBox.textContent =
       'ERROR DE CÁMARA: ' +
@@ -273,57 +300,68 @@ async function startCamera() {
 
     scannerRunning = false;
 
+    document.getElementById('start').style.display = 'block';
+    document.getElementById('stop').style.display = 'none';
   }
 }
 
-async function onCodeDetected(code) {
+function onCodeDetected(code) {
 
-  if (processing || !code || !code.trim()) return;
+  if (!code || !code.trim()) return;
+
+  const cleanCode = code.trim();
+  const now = Date.now();
+
+  // Evita contar varias veces una misma etiqueta
+  // mientras permanece delante de la cámara.
+  if (
+    cleanCode === lastCode &&
+    now - lastScanTime < 1800
+  ) {
+    return;
+  }
+
+  if (processing) return;
 
   processing = true;
-  lastCode = code.trim();
+  lastCode = cleanCode;
+  lastScanTime = now;
 
-  lastCodeBox.textContent = lastCode;
+  lastCodeBox.textContent = cleanCode;
 
   statusBox.textContent =
-    '¡CÓDIGO DETECTADO! Enviando a HOT BINS...';
+    'CÓDIGO DETECTADO: ' + cleanCode;
 
   beep();
 
   if (navigator.vibrate) {
-    navigator.vibrate(200);
+    navigator.vibrate(150);
   }
 
-  try {
-    if (scanner && scanner.isScanning) {
-      await scanner.stop();
-    }
-  } catch (error) {}
-
-  scannerRunning = false;
-
-  document.getElementById('start').style.display = 'none';
-  document.getElementById('rescan').style.display = 'block';
-
+  // Envía el código a la ventana principal.
   if (window.opener && !window.opener.closed) {
 
     window.opener.postMessage({
       type: 'HOTBINS_BARCODE',
-      barcode: lastCode
-    }, 'https://script.google.com');
+      barcode: cleanCode
+    }, '*');
 
-    statusBox.textContent = 'CÓDIGO ENVIADO A HOT BINS.';
-
-    setTimeout(() => {
-      window.close();
-    }, 900);
+    statusBox.textContent =
+      'CÓDIGO ENVIADO: ' + cleanCode +
+      '. LISTO PARA EL SIGUIENTE.';
 
   } else {
 
     statusBox.textContent =
-      'Código leído correctamente. No se encontró la ventana principal de HOT BINS.';
+      'CÓDIGO LEÍDO: ' + cleanCode +
+      '. NO SE ENCONTRÓ LA VENTANA PRINCIPAL DE HOT BINS.';
 
   }
+
+  // Permite continuar leyendo códigos.
+  setTimeout(() => {
+    processing = false;
+  }, 700);
 }
 
 async function stopCamera() {
@@ -336,9 +374,12 @@ async function stopCamera() {
 
     scannerRunning = false;
 
+    readerBox.classList.remove('active');
+
     statusBox.textContent = 'CÁMARA DETENIDA.';
 
     document.getElementById('start').style.display = 'block';
+    document.getElementById('stop').style.display = 'none';
 
   } catch (error) {
 
@@ -346,38 +387,6 @@ async function stopCamera() {
 
   }
 }
-
-async function resetScanner() {
-
-  processing = false;
-  lastCode = '';
-
-  lastCodeBox.textContent = '---';
-
-  document.getElementById('rescan').style.display = 'none';
-  document.getElementById('start').style.display = 'block';
-
-  try {
-
-    if (scanner) {
-
-      if (scanner.isScanning) {
-        await scanner.stop();
-      }
-
-      scanner.clear();
-    }
-
-  } catch (error) {}
-
-  scanner = null;
-  scannerRunning = false;
-
-  statusBox.textContent = 'Listo para escanear otro código.';
-
-  startCamera();
-}
-
 </script>
 
 </body>
