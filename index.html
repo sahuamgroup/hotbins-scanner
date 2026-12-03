@@ -1,133 +1,384 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HOTBINS - Escáner</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-    .panel {
-      max-width: 480px;
-      margin: 20px auto;
-      padding: 20px;
-      background: #1d293b;
-      border-radius: 16px;
-    }
-    h2 { color: #d5ad55; }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 9px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    #start { background: #d5ad55; color: #101827; }
-    #stop { background: #444f60; color: white; }
-    #reader { width: 100%; margin-top: 18px; }
-    #status { color: #d5ad55; margin-top: 15px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+
+<title>HOT BINS - Escáner de Inventario</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  min-height: 100vh;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.panel {
+  max-width: 480px;
+  margin: 15px auto;
+  padding: 22px;
+  background: #1d293b;
+  border: 1px solid #34445a;
+  border-radius: 18px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 10px 0;
+}
+
+.hot {
+  color: #FFFFFF;
+}
+
+.bins {
+  color: #D5AD55;
+}
+
+.subtitle {
+  color: #c5ccd6;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  min-height: 100px;
+}
+
+#reader video {
+  object-fit: cover;
+}
+
+#status {
+  padding: 14px;
+  margin-top: 16px;
+  background: #26364c;
+  border-radius: 10px;
+  color: #D5AD55;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.barcode {
+  margin-top: 15px;
+  padding: 15px;
+  background: #101827;
+  border: 1px solid #D5AD55;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.barcode small {
+  display: block;
+  color: #b8c2d0;
+  margin-bottom: 8px;
+}
+
+#lastCode {
+  font-size: 22px;
+  color: #D5AD55;
+  font-weight: bold;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-top: 13px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#start {
+  background: #D5AD55;
+  color: #101827;
+}
+
+#stop {
+  background: #46546a;
+  color: white;
+}
+
+#rescan {
+  background: #16834b;
+  color: white;
+  display: none;
+}
+
+.footer {
+  margin-top: 22px;
+  color: #8492a6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+</style>
 </head>
+
 <body>
-  <div class="panel">
-    <h2>HOT BINS</h2>
-    <p>Escáner de códigos de barras</p>
-    <div id="reader"></div>
-    <p id="status">Pulsa iniciar para activar la cámara.</p>
-    <button id="start" onclick="startCamera()">INICIAR CÁMARA</button>
-    <button id="stop" onclick="stopCamera()">DETENER CÁMARA</button>
+
+<main class="panel">
+
+  <div class="logo">
+    <span class="hot">HOT</span>
+    <span class="bins">BINS</span>
   </div>
 
-  <script>
-    let scanner = null;
-    let processing = false;
+  <div class="subtitle">
+    SISTEMA DE ESCANEO DE INVENTARIO<br>
+    LECTOR UNIVERSAL DE CÓDIGOS
+  </div>
 
-    async function startCamera() {
-      try {
-        document.getElementById('status').textContent =
-          'Solicitando acceso a la cámara...';
+  <div id="reader"></div>
 
-        if (!window.Html5Qrcode) {
-          throw new Error('No se pudo cargar el lector de códigos.');
-        }
+  <div id="status">
+    Pulsa INICIAR CÁMARA para comenzar.
+  </div>
 
-        scanner = new Html5Qrcode('reader');
+  <div class="barcode">
+    <small>ÚLTIMO CÓDIGO DETECTADO</small>
+    <div id="lastCode">---</div>
+  </div>
 
-        await scanner.start(
-          { facingMode: 'environment' },
-          {
-            fps: 12,
-            qrbox: { width: 280, height: 150 },
-            formatsToSupport: [
-              Html5QrcodeSupportedFormats.EAN_13,
-              Html5QrcodeSupportedFormats.EAN_8,
-              Html5QrcodeSupportedFormats.UPC_A,
-              Html5QrcodeSupportedFormats.UPC_E,
-              Html5QrcodeSupportedFormats.CODE_128,
-              Html5QrcodeSupportedFormats.CODE_39,
-              Html5QrcodeSupportedFormats.ITF
-            ]
-          },
-          async (codigo) => {
-            if (processing) return;
-            processing = true;
+  <button id="start" onclick="startCamera()">
+    INICIAR CÁMARA
+  </button>
 
-            document.getElementById('status').textContent =
-              'Código leído: ' + codigo;
+  <button id="stop" onclick="stopCamera()">
+    DETENER CÁMARA
+  </button>
 
-            try {
-              await scanner.stop();
-              scanner.clear();
-            } catch (e) {}
+  <button id="rescan" onclick="resetScanner()">
+    ESCANEAR OTRO CÓDIGO
+  </button>
 
-            if (window.opener && !window.opener.closed) {
-              window.opener.postMessage({
-                type: 'HOTBINS_BARCODE',
-                barcode: codigo
-              }, '*');
+  <div class="footer">
+    HOT BINS © SISTEMA DE INVENTARIO<br>
+    CONTROL Y GESTIÓN DE EXISTENCIAS
+  </div>
 
-              document.getElementById('status').textContent =
-                'Código enviado a HOT BINS.';
-              setTimeout(() => window.close(), 700);
-            } else {
-              document.getElementById('status').textContent =
-                'No se encontró la ventana de HOT BINS.';
-            }
-          }
-        );
+</main>
 
-        document.getElementById('status').textContent =
-          'Cámara activa. Enfoca el código de barras.';
-      } catch (error) {
-        document.getElementById('status').textContent =
-          'Error: ' + (error.message || String(error));
-      }
+<script>
+
+let scanner = null;
+let processing = false;
+let scannerRunning = false;
+let lastCode = '';
+
+const statusBox = document.getElementById('status');
+const lastCodeBox = document.getElementById('lastCode');
+
+const formats = [
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.CODE_93,
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.CODABAR,
+  Html5QrcodeSupportedFormats.QR_CODE
+];
+
+function beep() {
+  try {
+    const AudioContext =
+      window.AudioContext || window.webkitAudioContext;
+
+    const audio = new AudioContext();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.frequency.value = 1200;
+    gain.gain.value = 0.15;
+
+    oscillator.start();
+
+    setTimeout(() => {
+      oscillator.stop();
+      audio.close();
+    }, 180);
+
+  } catch (error) {}
+}
+
+async function startCamera() {
+
+  if (scannerRunning || processing) return;
+
+  try {
+
+    statusBox.textContent = 'Iniciando cámara trasera...';
+
+    if (!window.Html5Qrcode) {
+      throw new Error('No se pudo cargar el lector de códigos.');
     }
 
-    async function stopCamera() {
-      try {
-        if (scanner && scanner.isScanning) {
-          await scanner.stop();
-          scanner.clear();
-        }
-        document.getElementById('status').textContent =
-          'Cámara detenida.';
-      } catch (error) {
-        document.getElementById('status').textContent =
-          'No se pudo detener la cámara.';
-      }
+    scanner = new Html5Qrcode('reader', {
+      formatsToSupport: formats,
+      verbose: false
+    });
+
+    await scanner.start(
+      { facingMode: 'environment' },
+      {
+        fps: 20,
+        qrbox: (width, height) => ({
+          width: Math.min(width - 30, 350),
+          height: Math.min(height - 30, 180)
+        }),
+        aspectRatio: 1.777
+      },
+      onCodeDetected,
+      () => {}
+    );
+
+    scannerRunning = true;
+
+    statusBox.textContent =
+      'CÁMARA ACTIVA. Enfoca cualquier código de barras o QR.';
+
+    document.getElementById('start').style.display = 'none';
+
+  } catch (error) {
+
+    statusBox.textContent =
+      'ERROR DE CÁMARA: ' +
+      (error.message || String(error));
+
+    scannerRunning = false;
+
+  }
+}
+
+async function onCodeDetected(code) {
+
+  if (processing || !code || !code.trim()) return;
+
+  processing = true;
+  lastCode = code.trim();
+
+  lastCodeBox.textContent = lastCode;
+
+  statusBox.textContent =
+    '¡CÓDIGO DETECTADO! Enviando a HOT BINS...';
+
+  beep();
+
+  if (navigator.vibrate) {
+    navigator.vibrate(200);
+  }
+
+  try {
+    if (scanner && scanner.isScanning) {
+      await scanner.stop();
     }
-  </script>
+  } catch (error) {}
+
+  scannerRunning = false;
+
+  document.getElementById('start').style.display = 'none';
+  document.getElementById('rescan').style.display = 'block';
+
+  if (window.opener && !window.opener.closed) {
+
+    window.opener.postMessage({
+      type: 'HOTBINS_BARCODE',
+      barcode: lastCode
+    }, 'https://script.google.com');
+
+    statusBox.textContent = 'CÓDIGO ENVIADO A HOT BINS.';
+
+    setTimeout(() => {
+      window.close();
+    }, 900);
+
+  } else {
+
+    statusBox.textContent =
+      'Código leído correctamente. No se encontró la ventana principal de HOT BINS.';
+
+  }
+}
+
+async function stopCamera() {
+
+  try {
+
+    if (scanner && scanner.isScanning) {
+      await scanner.stop();
+    }
+
+    scannerRunning = false;
+
+    statusBox.textContent = 'CÁMARA DETENIDA.';
+
+    document.getElementById('start').style.display = 'block';
+
+  } catch (error) {
+
+    statusBox.textContent = 'No se pudo detener la cámara.';
+
+  }
+}
+
+async function resetScanner() {
+
+  processing = false;
+  lastCode = '';
+
+  lastCodeBox.textContent = '---';
+
+  document.getElementById('rescan').style.display = 'none';
+  document.getElementById('start').style.display = 'block';
+
+  try {
+
+    if (scanner) {
+
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+
+      scanner.clear();
+    }
+
+  } catch (error) {}
+
+  scanner = null;
+  scannerRunning = false;
+
+  statusBox.textContent = 'Listo para escanear otro código.';
+
+  startCamera();
+}
+
+</script>
+
 </body>
 </html>
