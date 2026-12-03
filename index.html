@@ -60,7 +60,7 @@ body {
   margin-bottom: 22px;
 }
 
-/* EL LECTOR NO OCUPA ESPACIO CUANDO ESTA APAGADO */
+/* LECTOR OCULTO CUANDO LA CAMARA ESTA APAGADA */
 #reader {
   display: none !important;
   width: 0 !important;
@@ -74,7 +74,7 @@ body {
   background: transparent !important;
 }
 
-/* SOLO APARECE AL ENCENDER LA CAMARA */
+/* LECTOR VISIBLE CUANDO LA CAMARA ESTA ACTIVA */
 #reader.active {
   display: block !important;
   width: 100% !important;
@@ -97,7 +97,6 @@ body {
   border-radius: 12px;
 }
 
-/* EVITA FONDOS BLANCOS INTERNOS */
 #reader,
 #reader *,
 #reader__scan_region,
@@ -109,6 +108,7 @@ body {
   display: none !important;
 }
 
+/* MENSAJE DE ESTADO */
 #status {
   padding: 14px;
   margin-top: 16px;
@@ -169,10 +169,73 @@ button {
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* VENTANA EMERGENTE DE CODIGO DETECTADO */
+#scanPopup {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -150%);
+  width: calc(100% - 30px);
+  max-width: 420px;
+  padding: 19px 16px;
+  background: #1d293b;
+  border: 2px solid #D5AD55;
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.55);
+  z-index: 99999;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+
+#scanPopup.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-title {
+  color: #35C77A;
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.popup-code {
+  color: #D5AD55;
+  font-size: 25px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.popup-subtitle {
+  color: #c5ccd6;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.popup-icon {
+  font-size: 25px;
+  margin-bottom: 7px;
+}
 </style>
 </head>
 
 <body>
+
+<!-- VENTANA EMERGENTE -->
+<div id="scanPopup">
+  <div class="popup-icon">✓</div>
+  <div class="popup-title">
+    ¡CÓDIGO DETECTADO EXITOSAMENTE!
+  </div>
+  <div id="popupCode" class="popup-code">---</div>
+  <div class="popup-subtitle">
+    Código leído correctamente
+  </div>
+</div>
 
 <main class="panel">
 
@@ -218,10 +281,13 @@ let scannerRunning = false;
 let lastCode = '';
 let lastScanTime = 0;
 let processing = false;
+let popupTimer = null;
 
 const statusBox = document.getElementById('status');
 const lastCodeBox = document.getElementById('lastCode');
 const readerBox = document.getElementById('reader');
+const scanPopup = document.getElementById('scanPopup');
+const popupCode = document.getElementById('popupCode');
 
 const formats = [
   Html5QrcodeSupportedFormats.CODE_128,
@@ -259,6 +325,22 @@ function beep() {
     }, 180);
 
   } catch (error) {}
+}
+
+/* MUESTRA LA VENTANA EMERGENTE */
+function showDetectedPopup(code) {
+
+  popupCode.textContent = code;
+
+  scanPopup.classList.add('show');
+
+  if (popupTimer) {
+    clearTimeout(popupTimer);
+  }
+
+  popupTimer = setTimeout(() => {
+    scanPopup.classList.remove('show');
+  }, 1800);
 }
 
 async function startCamera() {
@@ -339,6 +421,9 @@ function onCodeDetected(code) {
 
   lastCodeBox.textContent = cleanCode;
 
+  // MOSTRAR VENTANA EMERGENTE
+  showDetectedPopup(cleanCode);
+
   statusBox.textContent =
     'CÓDIGO DETECTADO: ' + cleanCode;
 
@@ -348,6 +433,7 @@ function onCodeDetected(code) {
     navigator.vibrate(150);
   }
 
+  // ENVIAR CODIGO A LA VENTANA PRINCIPAL
   if (window.opener && !window.opener.closed) {
 
     window.opener.postMessage({
@@ -367,6 +453,7 @@ function onCodeDetected(code) {
 
   }
 
+  // CONTINUAR ESCANEANDO
   setTimeout(() => {
     processing = false;
   }, 700);
@@ -383,6 +470,8 @@ async function stopCamera() {
     scannerRunning = false;
 
     readerBox.classList.remove('active');
+
+    scanPopup.classList.remove('show');
 
     statusBox.textContent = 'CÁMARA DETENIDA.';
 
