@@ -10,9 +10,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -45,13 +43,8 @@ body {
   margin: 10px 0;
 }
 
-.hot {
-  color: #FFFFFF;
-}
-
-.bins {
-  color: #D5AD55;
-}
+.hot { color: #FFFFFF; }
+.bins { color: #D5AD55; }
 
 .subtitle {
   color: #c5ccd6;
@@ -60,7 +53,7 @@ body {
   margin-bottom: 22px;
 }
 
-/* LECTOR OCULTO CUANDO LA CAMARA ESTA APAGADA */
+/* LECTOR OCULTO */
 #reader {
   display: none !important;
   width: 0 !important;
@@ -74,7 +67,7 @@ body {
   background: transparent !important;
 }
 
-/* LECTOR VISIBLE CUANDO LA CAMARA ESTA ACTIVA */
+/* LECTOR ACTIVO */
 #reader.active {
   display: block !important;
   width: 100% !important;
@@ -104,11 +97,8 @@ body {
   background-color: transparent !important;
 }
 
-#reader img {
-  display: none !important;
-}
+#reader img { display: none !important; }
 
-/* MENSAJE DE ESTADO */
 #status {
   padding: 14px;
   margin-top: 16px;
@@ -163,6 +153,24 @@ button {
   display: none;
 }
 
+/* BOTÓN DE LINTERNA */
+#flash {
+  background: #26364c;
+  color: #D5AD55;
+  border: 1px solid #D5AD55;
+  display: none;
+}
+
+#flash.on {
+  background: #D5AD55;
+  color: #101827;
+}
+
+#flash:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .footer {
   margin-top: 22px;
   color: #8492a6;
@@ -170,7 +178,7 @@ button {
   line-height: 1.6;
 }
 
-/* VENTANA EMERGENTE DE CODIGO DETECTADO */
+/* VENTANA DE CÓDIGO DETECTADO */
 #scanPopup {
   position: fixed;
   top: 18px;
@@ -225,7 +233,6 @@ button {
 
 <body>
 
-<!-- VENTANA EMERGENTE -->
 <div id="scanPopup">
   <div class="popup-icon">✓</div>
   <div class="popup-title">
@@ -264,6 +271,10 @@ button {
     INICIAR CÁMARA
   </button>
 
+  <button id="flash" onclick="toggleFlash()">
+    🔦 ENCENDER FLASH
+  </button>
+
   <button id="stop" onclick="stopCamera()">
     DETENER CÁMARA
   </button>
@@ -278,6 +289,8 @@ button {
 <script>
 let scanner = null;
 let scannerRunning = false;
+let flashOn = false;
+let flashAvailable = false;
 let lastCode = '';
 let lastScanTime = 0;
 let processing = false;
@@ -288,6 +301,7 @@ const lastCodeBox = document.getElementById('lastCode');
 const readerBox = document.getElementById('reader');
 const scanPopup = document.getElementById('scanPopup');
 const popupCode = document.getElementById('popupCode');
+const flashButton = document.getElementById('flash');
 
 const formats = [
   Html5QrcodeSupportedFormats.CODE_128,
@@ -323,32 +337,95 @@ function beep() {
       oscillator.stop();
       audio.close();
     }, 180);
-
   } catch (error) {}
 }
 
-/* MUESTRA LA VENTANA EMERGENTE */
 function showDetectedPopup(code) {
-
   popupCode.textContent = code;
-
   scanPopup.classList.add('show');
 
-  if (popupTimer) {
-    clearTimeout(popupTimer);
-  }
+  if (popupTimer) clearTimeout(popupTimer);
 
   popupTimer = setTimeout(() => {
     scanPopup.classList.remove('show');
   }, 1800);
 }
 
-async function startCamera() {
+/* COMPROBAR SI EL CELULAR ADMITE FLASH */
+function checkFlashSupport() {
+  flashAvailable = false;
+  flashOn = false;
 
+  flashButton.classList.remove('on');
+  flashButton.textContent = '🔦 ENCENDER FLASH';
+  flashButton.style.display = 'block';
+
+  try {
+    if (
+      scanner &&
+      typeof scanner.getRunningTrackCapabilities === 'function'
+    ) {
+      const capabilities =
+        scanner.getRunningTrackCapabilities();
+
+      flashAvailable = !!(
+        capabilities && capabilities.torch
+      );
+    }
+  } catch (error) {
+    flashAvailable = false;
+  }
+
+  flashButton.disabled = !flashAvailable;
+
+  if (flashAvailable) {
+    flashButton.textContent = '🔦 ENCENDER FLASH';
+  } else {
+    flashButton.textContent = 'FLASH NO DISPONIBLE';
+  }
+}
+
+/* ENCENDER Y APAGAR LINTERNA */
+async function toggleFlash() {
+  if (!scannerRunning || !scanner) return;
+
+  if (!flashAvailable) {
+    statusBox.textContent =
+      'Este celular o navegador no permite controlar el flash desde el escáner.';
+    return;
+  }
+
+  const newFlashState = !flashOn;
+
+  try {
+    await scanner.applyVideoConstraints({
+      advanced: [{ torch: newFlashState }]
+    });
+
+    flashOn = newFlashState;
+
+    if (flashOn) {
+      flashButton.textContent = '🔦 APAGAR FLASH';
+      flashButton.classList.add('on');
+      statusBox.textContent =
+        'FLASH ENCENDIDO. ESCANEO CONTINUO ACTIVO.';
+    } else {
+      flashButton.textContent = '🔦 ENCENDER FLASH';
+      flashButton.classList.remove('on');
+      statusBox.textContent =
+        'FLASH APAGADO. ESCANEO CONTINUO ACTIVO.';
+    }
+
+  } catch (error) {
+    statusBox.textContent =
+      'No se pudo cambiar el flash. Comprueba que tu cámara permita usar la linterna.';
+  }
+}
+
+async function startCamera() {
   if (scannerRunning) return;
 
   try {
-
     statusBox.textContent = 'Iniciando cámara trasera...';
 
     if (!window.Html5Qrcode) {
@@ -378,14 +455,17 @@ async function startCamera() {
 
     scannerRunning = true;
 
+    checkFlashSupport();
+
     statusBox.textContent =
-      'CÁMARA ACTIVA. Pasa un código para contabilizarlo.';
+      flashAvailable
+        ? 'CÁMARA ACTIVA. Puedes encender el flash cuando lo necesites.'
+        : 'CÁMARA ACTIVA. Este dispositivo no permite controlar el flash desde el escáner.';
 
     document.getElementById('start').style.display = 'none';
     document.getElementById('stop').style.display = 'block';
 
   } catch (error) {
-
     readerBox.classList.remove('active');
 
     statusBox.textContent =
@@ -396,11 +476,11 @@ async function startCamera() {
 
     document.getElementById('start').style.display = 'block';
     document.getElementById('stop').style.display = 'none';
+    flashButton.style.display = 'none';
   }
 }
 
 function onCodeDetected(code) {
-
   if (!code || !code.trim()) return;
 
   const cleanCode = code.trim();
@@ -420,8 +500,6 @@ function onCodeDetected(code) {
   lastScanTime = now;
 
   lastCodeBox.textContent = cleanCode;
-
-  // MOSTRAR VENTANA EMERGENTE
   showDetectedPopup(cleanCode);
 
   statusBox.textContent =
@@ -433,9 +511,7 @@ function onCodeDetected(code) {
     navigator.vibrate(150);
   }
 
-  // ENVIAR CODIGO A LA VENTANA PRINCIPAL
   if (window.opener && !window.opener.closed) {
-
     window.opener.postMessage({
       type: 'HOTBINS_BARCODE',
       barcode: cleanCode
@@ -444,34 +520,33 @@ function onCodeDetected(code) {
     statusBox.textContent =
       'CÓDIGO ENVIADO: ' + cleanCode +
       '. LISTO PARA EL SIGUIENTE.';
-
   } else {
-
     statusBox.textContent =
       'CÓDIGO LEÍDO: ' + cleanCode +
       '. NO SE ENCONTRÓ LA VENTANA PRINCIPAL DE HOT BINS.';
-
   }
 
-  // CONTINUAR ESCANEANDO
   setTimeout(() => {
     processing = false;
   }, 700);
 }
 
 async function stopCamera() {
-
   try {
-
     if (scanner && scanner.isScanning) {
       await scanner.stop();
     }
 
     scannerRunning = false;
+    flashOn = false;
+    flashAvailable = false;
 
     readerBox.classList.remove('active');
-
     scanPopup.classList.remove('show');
+
+    flashButton.style.display = 'none';
+    flashButton.disabled = true;
+    flashButton.classList.remove('on');
 
     statusBox.textContent = 'CÁMARA DETENIDA.';
 
@@ -479,9 +554,8 @@ async function stopCamera() {
     document.getElementById('stop').style.display = 'none';
 
   } catch (error) {
-
-    statusBox.textContent = 'No se pudo detener la cámara.';
-
+    statusBox.textContent =
+      'No se pudo detener la cámara.';
   }
 }
 </script>
