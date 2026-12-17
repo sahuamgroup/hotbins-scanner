@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,48 +5,287 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>HOT BINS - Escáner de Inventario</title>
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100%;background:#101827}
-body{padding:18px;min-height:100vh;color:white;font-family:Arial,sans-serif;text-align:center}
-.panel{max-width:480px;margin:15px auto;padding:22px;background:#1d293b;border:1px solid #34445a;border-radius:18px}
-.logo{font-size:34px;font-weight:bold;letter-spacing:2px;margin:10px 0}
-.hot{color:#fff}.bins{color:#D5AD55}
-.subtitle{color:#c5ccd6;font-size:14px;line-height:1.6;margin-bottom:22px}
 
-.config{margin-top:15px;padding:15px;background:#101827;border:1px solid #D5AD55;border-radius:10px;text-align:left}
-.config label{display:block;color:#D5AD55;font-size:13px;font-weight:bold;margin-bottom:10px}
-.config select,.config input{width:100%;padding:14px;margin-bottom:13px;border-radius:8px;font-size:16px;border:1px solid #52627a;background:#1d293b;color:white}
-.config small{display:block;color:#b8c2d0;font-size:12px;line-height:1.5}
-#digitConfig{margin-top:12px}
-#reader{display:none!important;width:0!important;height:0!important;min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;background:transparent!important}
-#reader.active{display:block!important;width:100%!important;height:auto!important;min-height:180px!important;max-height:none!important;margin:15px 0!important;padding:0!important;border:0!important;overflow:hidden!important;background:#101827!important;border-radius:12px}
-#reader video{display:block!important;width:100%!important;max-width:100%!important;object-fit:cover!important;border-radius:12px}
-#reader,#reader*,#reader__scan_region,#reader__dashboard{background-color:transparent!important}
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:#101827;
+}
+
+body{
+  padding:18px;
+  min-height:100vh;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+
+.panel{
+  max-width:480px;
+  margin:15px auto;
+  padding:22px;
+  background:#1d293b;
+  border:1px solid #34445a;
+  border-radius:18px;
+}
+
+.logo{
+  font-size:34px;
+  font-weight:bold;
+  letter-spacing:2px;
+  margin:10px 0;
+}
+
+.hot{color:#fff}
+.bins{color:#D5AD55}
+
+.subtitle{
+  color:#c5ccd6;
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:22px;
+}
+
+.config{
+  margin-top:15px;
+  padding:15px;
+  background:#101827;
+  border:1px solid #D5AD55;
+  border-radius:10px;
+  text-align:left;
+}
+
+.config label{
+  display:block;
+  color:#D5AD55;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.config select,
+.config input{
+  width:100%;
+  padding:14px;
+  margin-bottom:13px;
+  border-radius:8px;
+  font-size:16px;
+  border:1px solid #52627a;
+  background:#1d293b;
+  color:white;
+}
+
+.config small{
+  display:block;
+  color:#b8c2d0;
+  font-size:12px;
+  line-height:1.5;
+}
+
+#reader{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+
+#reader.active{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:180px!important;
+  max-height:none!important;
+  margin:15px 0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+  background:#101827!important;
+  border-radius:12px;
+}
+
+#reader video{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  object-fit:cover!important;
+  border-radius:12px;
+}
+
+#reader,
+#reader *,
+#reader__scan_region,
+#reader__dashboard{
+  background-color:transparent!important;
+}
+
 #reader img{display:none!important}
 
-#status{padding:14px;margin-top:16px;background:#26364c;border-radius:10px;color:#D5AD55;font-size:14px;line-height:1.5}
-.barcode{margin-top:15px;padding:15px;background:#101827;border:1px solid #D5AD55;border-radius:10px;overflow-wrap:anywhere}
-.barcode small{display:block;color:#b8c2d0;margin-bottom:8px}
-#lastCode{font-size:22px;color:#D5AD55;font-weight:bold}
+#status{
+  padding:14px;
+  margin-top:16px;
+  background:#26364c;
+  border-radius:10px;
+  color:#D5AD55;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
 
-button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
-#start{background:#D5AD55;color:#101827}
-#stop{background:#46546a;color:white;display:none}
-#flash{background:#26364c;color:#D5AD55;border:1px solid #D5AD55;display:none}
-#flash.on{background:#D5AD55;color:#101827}
-#flash:disabled{opacity:.5;cursor:not-allowed}
+.barcode{
+  margin-top:15px;
+  padding:15px;
+  background:#101827;
+  border:1px solid #D5AD55;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
 
-.footer{margin-top:22px;color:#8492a6;font-size:12px;line-height:1.6}
+.barcode small{
+  display:block;
+  color:#b8c2d0;
+  margin-bottom:8px;
+}
 
-#scanPopup{position:fixed;top:18px;left:50%;transform:translate(-50%,-150%);width:calc(100% - 30px);max-width:420px;padding:19px 16px;background:#1d293b;border:2px solid #D5AD55;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,.55);z-index:99999;opacity:0;visibility:hidden;transition:transform .3s ease,opacity .3s ease;pointer-events:none}
-#scanPopup.show{transform:translate(-50%,0);opacity:1;visibility:visible}
-.popup-title{color:#35C77A;font-size:15px;font-weight:bold;margin-bottom:12px}
-.popup-code{color:#D5AD55;font-size:25px;font-weight:bold;overflow-wrap:anywhere}
-.popup-subtitle{color:#c5ccd6;font-size:12px;margin-top:8px}
-.popup-icon{font-size:25px;margin-bottom:7px}
+#lastCode{
+  font-size:22px;
+  color:#D5AD55;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+#progress{
+  height:8px;
+  background:#34445a;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:12px;
+}
+
+#progressBar{
+  width:0%;
+  height:100%;
+  background:#D5AD55;
+  transition:width .12s linear;
+}
+
+#deviceInfo{
+  margin-top:12px;
+  padding:10px;
+  background:#101827;
+  border-radius:8px;
+  color:#aeb9c9;
+  font-size:12px;
+  line-height:1.5;
+}
+
+button{
+  display:block;
+  width:100%;
+  padding:16px;
+  margin-top:13px;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+#start{
+  background:#D5AD55;
+  color:#101827;
+}
+
+#stop{
+  background:#46546a;
+  color:white;
+  display:none;
+}
+
+#flash{
+  background:#26364c;
+  color:#D5AD55;
+  border:1px solid #D5AD55;
+  display:none;
+}
+
+#flash.on{
+  background:#D5AD55;
+  color:#101827;
+}
+
+.footer{
+  margin-top:22px;
+  color:#8492a6;
+  font-size:12px;
+  line-height:1.6;
+}
+
+#scanPopup{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translate(-50%,-150%);
+  width:calc(100% - 30px);
+  max-width:420px;
+  padding:19px 16px;
+  background:#1d293b;
+  border:2px solid #D5AD55;
+  border-radius:15px;
+  box-shadow:0 8px 30px rgba(0,0,0,.55);
+  z-index:99999;
+  opacity:0;
+  visibility:hidden;
+  transition:transform .3s ease,opacity .3s ease;
+  pointer-events:none;
+}
+
+#scanPopup.show{
+  transform:translate(-50%,0);
+  opacity:1;
+  visibility:visible;
+}
+
+.popup-title{
+  color:#35C77A;
+  font-size:15px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.popup-code{
+  color:#D5AD55;
+  font-size:25px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.popup-subtitle{
+  color:#c5ccd6;
+  font-size:12px;
+  margin-top:8px;
+}
+
+.popup-icon{
+  font-size:25px;
+  margin-bottom:7px;
+}
 </style>
 </head>
 
@@ -55,9 +293,9 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
 
 <div id="scanPopup">
   <div class="popup-icon">✓</div>
-  <div class="popup-title">¡CÓDIGO DETECTADO EXITOSAMENTE!</div>
+  <div class="popup-title">¡CÓDIGO VERIFICADO!</div>
   <div id="popupCode" class="popup-code">---</div>
-  <div class="popup-subtitle">Código leído correctamente</div>
+  <div class="popup-subtitle">Tres lecturas coincidentes</div>
 </div>
 
 <main class="panel">
@@ -73,6 +311,7 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
   </div>
 
   <div class="config">
+
     <label for="scanMode">SELECCIONA EL TIPO DE LECTURA</label>
 
     <select id="scanMode" onchange="updateScanMode()">
@@ -82,8 +321,9 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
     </select>
 
     <div id="digitConfig">
+
       <label for="barcodeDigits">
-        CANTIDAD DE DÍGITOS DEL CÓDIGO DE BARRAS
+        CANTIDAD DE DÍGITOS DEL CÓDIGO
       </label>
 
       <input
@@ -95,11 +335,13 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
         placeholder="Ejemplo: 12, 13, 14 o 16"
       >
 
-      <small id="digitStatus">
-        Ingresa la longitud habitual de tus códigos numéricos.
-        Si aparece un código de otra longitud, podrás confirmar si deseas aceptarlo.
+      <small>
+        Se aceptarán códigos numéricos de la longitud indicada.
+        Las excepciones requerirán confirmación.
       </small>
+
     </div>
+
   </div>
 
   <div id="reader"></div>
@@ -108,14 +350,30 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
     Selecciona el tipo de lectura y pulsa INICIAR CÁMARA.
   </div>
 
+  <div id="progress">
+    <div id="progressBar"></div>
+  </div>
+
   <div class="barcode">
-    <small>ÚLTIMO CÓDIGO DETECTADO</small>
+    <small>ÚLTIMO CÓDIGO VERIFICADO</small>
     <div id="lastCode">---</div>
   </div>
 
-  <button id="start" onclick="startCamera()">INICIAR CÁMARA</button>
-  <button id="flash" onclick="toggleFlash()">🔦 ENCENDER FLASH</button>
-  <button id="stop" onclick="stopCamera()">DETENER CÁMARA</button>
+  <div id="deviceInfo">
+    Preparando configuración del dispositivo...
+  </div>
+
+  <button id="start" onclick="startCamera()">
+    INICIAR CÁMARA
+  </button>
+
+  <button id="flash" onclick="toggleFlash()">
+    🔦 ENCENDER FLASH
+  </button>
+
+  <button id="stop" onclick="stopCamera()">
+    DETENER CÁMARA
+  </button>
 
   <div class="footer">
     HOT BINS © SISTEMA DE INVENTARIO<br>
@@ -125,15 +383,32 @@ button{display:block;width:100%;padding:16px;margin-top:13px;border:0;border-rad
 </main>
 
 <script>
+/* =========================================
+   CONFIGURACIÓN GENERAL
+========================================= */
+
 let scanner=null;
 let scannerRunning=false;
+let scannerStarting=false;
+
 let flashOn=false;
 let flashAvailable=false;
-let activeCode='';
-let lastDetectedAt=0;
-let popupTimer=null;
 
-const ABSENCE_RESET_MS=650;
+let activeCode='';
+let activeFormat='';
+let lastDetectedAt=0;
+
+let candidateCode='';
+let candidateFormat='';
+let candidateCount=0;
+let candidateLastAt=0;
+
+let popupTimer=null;
+let cameraTrack=null;
+
+const REQUIRED_READS=3;
+const MAX_GAP_BETWEEN_READS_MS=1800;
+const ABSENCE_RESET_MS=850;
 
 const statusBox=document.getElementById('status');
 const lastCodeBox=document.getElementById('lastCode');
@@ -146,8 +421,14 @@ const stopButton=document.getElementById('stop');
 const scanMode=document.getElementById('scanMode');
 const barcodeDigits=document.getElementById('barcodeDigits');
 const digitConfig=document.getElementById('digitConfig');
+const progressBar=document.getElementById('progressBar');
+const deviceInfo=document.getElementById('deviceInfo');
 
-// Formatos lineales compatibles.
+
+/* =========================================
+   FORMATOS DE CÓDIGOS
+========================================= */
+
 const linearFormats=[
   Html5QrcodeSupportedFormats.CODE_128,
   Html5QrcodeSupportedFormats.CODE_39,
@@ -160,53 +441,136 @@ const linearFormats=[
   Html5QrcodeSupportedFormats.CODABAR
 ];
 
-// Todos los formatos que ofrece la biblioteca instalada.
 function getAllFormats(){
+
   return Object.keys(Html5QrcodeSupportedFormats)
     .filter(key=>isNaN(Number(key)))
     .map(key=>Html5QrcodeSupportedFormats[key]);
 }
 
-// Actualiza la configuración visual.
+
+/* =========================================
+   ADAPTACIÓN AUTOMÁTICA DEL CELULAR
+========================================= */
+
+function getDeviceConfiguration(){
+
+  const cores=navigator.hardwareConcurrency||4;
+  const memory=navigator.deviceMemory||4;
+
+  let fps=20;
+  let qrSize=320;
+
+  if(cores<=4 || memory<=2){
+    fps=15;
+    qrSize=260;
+  }else if(cores<=6 || memory<=4){
+    fps=18;
+    qrSize=300;
+  }else{
+    fps=22;
+    qrSize=340;
+  }
+
+  return{
+    fps,
+    qrSize,
+    cores,
+    memory
+  };
+}
+
+function showDeviceConfiguration(){
+
+  const config=getDeviceConfiguration();
+
+  deviceInfo.textContent=
+    'CONFIGURACIÓN AUTOMÁTICA | '+
+    config.fps+' FPS | '+
+    'Procesamiento: '+config.cores+' núcleos detectados. '+
+    'Verificación: 3 lecturas.';
+}
+
+
+/* =========================================
+   CONFIGURACIÓN DEL MODO
+========================================= */
+
 function updateScanMode(){
+
   const mode=scanMode.value;
 
   if(mode==='qr'){
+
     digitConfig.style.display='none';
-    statusBox.textContent='MODO QR SELECCIONADO. Se leerán exclusivamente códigos QR.';
+
+    statusBox.textContent=
+      'MODO QR: SOLO SE ACEPTARÁN CÓDIGOS QR.';
+
   }else{
+
     digitConfig.style.display='block';
 
-    if(mode==='all'){
-      statusBox.textContent='MODO UNIVERSAL SELECCIONADO. Se leerán códigos QR y códigos de barras compatibles.';
-    }else{
-      statusBox.textContent='MODO LINEAL SELECCIONADO. Se leerán exclusivamente códigos de barras lineales.';
-    }
+    statusBox.textContent=mode==='all'
+      ?'MODO UNIVERSAL: QR Y BARRAS COMPATIBLES.'
+      :'MODO LINEAL: SOLO CÓDIGOS DE BARRAS.';
   }
 }
 
-// Único sonido por lectura aceptada.
-function beep(){
+
+/* =========================================
+   IDENTIFICACIÓN DEL FORMATO
+========================================= */
+
+function getFormatName(decodedResult){
+
   try{
+    return String(
+      decodedResult.result.format.formatName
+    ).toUpperCase();
+  }catch(e){
+    return '';
+  }
+}
+
+function isQrFormat(decodedResult){
+
+  return getFormatName(decodedResult).includes('QR');
+}
+
+
+/* =========================================
+   SONIDO Y NOTIFICACIÓN
+========================================= */
+
+function beep(){
+
+  try{
+
     const AC=window.AudioContext||window.webkitAudioContext;
     const audio=new AC();
+
     const osc=audio.createOscillator();
     const gain=audio.createGain();
 
     osc.connect(gain);
     gain.connect(audio.destination);
+
     osc.frequency.value=1200;
     gain.gain.value=.15;
+
     osc.start();
 
     setTimeout(()=>{
       osc.stop();
       audio.close();
     },100);
+
   }catch(e){}
 }
 
 function showDetectedPopup(code){
+
   popupCode.textContent=code;
   scanPopup.classList.add('show');
 
@@ -217,23 +581,369 @@ function showDetectedPopup(code){
   },1200);
 }
 
+
+/* =========================================
+   VALIDACIÓN DE DÍGITOS DE CONTROL
+========================================= */
+
+function validEAN13(code){
+
+  if(!/^\d{13}$/.test(code))return false;
+
+  let sum=0;
+
+  for(let i=0;i<12;i++){
+    sum+=Number(code[i])*(i%2===0?1:3);
+  }
+
+  return (10-(sum%10))%10===Number(code[12]);
+}
+
+function validEAN8(code){
+
+  if(!/^\d{8}$/.test(code))return false;
+
+  let sum=0;
+
+  for(let i=0;i<7;i++){
+    sum+=Number(code[i])*(i%2===0?3:1);
+  }
+
+  return (10-(sum%10))%10===Number(code[7]);
+}
+
+function validUPCA(code){
+
+  if(!/^\d{12}$/.test(code))return false;
+
+  let odd=0;
+  let even=0;
+
+  for(let i=0;i<11;i++){
+    if(i%2===0)odd+=Number(code[i]);
+    else even+=Number(code[i]);
+  }
+
+  const total=odd*3+even;
+
+  return (10-(total%10))%10===Number(code[11]);
+}
+
+function validateCheckDigit(code,format){
+
+  if(format.includes('EAN_13'))return validEAN13(code);
+  if(format.includes('EAN_8'))return validEAN8(code);
+  if(format.includes('UPC_A'))return validUPCA(code);
+
+  return true;
+}
+
+
+/* =========================================
+   VALIDACIÓN DEL CÓDIGO
+========================================= */
+
+function validateBarcode(code,format){
+
+  const mode=scanMode.value;
+  const isQR=format.includes('QR');
+
+  if(mode==='qr'&&!isQR){
+    return{
+      valid:false,
+      message:'SOLO SE PERMITEN CÓDIGOS QR.'
+    };
+  }
+
+  if(mode==='linear'&&isQR){
+    return{
+      valid:false,
+      message:'SOLO SE PERMITEN BARRAS LINEALES.'
+    };
+  }
+
+  if(mode==='all'&&!isQR){
+
+    if(!/^[0-9]+$/.test(code)){
+      return{
+        valid:false,
+        message:'CÓDIGO RECHAZADO: SOLO SE PERMITEN NÚMEROS.'
+      };
+    }
+
+    const expected=Number(barcodeDigits.value);
+
+    if(!Number.isInteger(expected)||expected<1||expected>30){
+      return{
+        valid:false,
+        message:'CONFIGURA LA CANTIDAD DE DÍGITOS.'
+      };
+    }
+
+    if(code.length!==expected){
+
+      const accept=window.confirm(
+        'CÓDIGO CON LONGITUD DIFERENTE.\\n\\n'+
+        'Código: '+code+'\\n'+
+        'Dígitos detectados: '+code.length+'\\n'+
+        'Dígitos configurados: '+expected+'\\n\\n'+
+        '¿Deseas aceptar esta excepción?'
+      );
+
+      if(!accept){
+        return{
+          valid:false,
+          message:'CÓDIGO RECHAZADO.'
+        };
+      }
+    }
+  }
+
+  if(mode==='linear'){
+
+    if(!/^[0-9]+$/.test(code)){
+      return{
+        valid:false,
+        message:'CÓDIGO RECHAZADO: SOLO SE PERMITEN NÚMEROS.'
+      };
+    }
+
+    const expected=Number(barcodeDigits.value);
+
+    if(!Number.isInteger(expected)||expected<1||expected>30){
+      return{
+        valid:false,
+        message:'CONFIGURA LA CANTIDAD DE DÍGITOS.'
+      };
+    }
+
+    if(code.length!==expected){
+
+      const accept=window.confirm(
+        'EL CÓDIGO TIENE '+code.length+
+        ' DÍGITOS, PERO CONFIGURASTE '+expected+
+        '.\\n\\n¿ACEPTAR ESTA EXCEPCIÓN?'
+      );
+
+      if(!accept){
+        return{
+          valid:false,
+          message:'CÓDIGO RECHAZADO.'
+        };
+      }
+    }
+  }
+
+  if(!isQR){
+
+    if(!validateCheckDigit(code,format)){
+      return{
+        valid:false,
+        message:'DÍGITO DE CONTROL INCORRECTO. CÓDIGO RECHAZADO.'
+      };
+    }
+  }
+
+  return{
+    valid:true,
+    message:'CÓDIGO VALIDADO.'
+  };
+}
+
+
+/* =========================================
+   PROCESAMIENTO DE TRES LECTURAS
+========================================= */
+
+function onCodeDetected(code,decodedResult){
+
+  if(code===null||code===undefined)return;
+
+  const clean=String(code);
+
+  if(clean.length===0)return;
+
+  const now=Date.now();
+  const format=getFormatName(decodedResult);
+
+  lastDetectedAt=now;
+
+  // Evitar repetir un producto ya confirmado.
+  if(clean===activeCode&&format===activeFormat)return;
+
+  // Las tres lecturas deben coincidir también en formato.
+  const sameCandidate=
+    clean===candidateCode&&
+    format===candidateFormat;
+
+  if(
+    !sameCandidate ||
+    now-candidateLastAt>MAX_GAP_BETWEEN_READS_MS
+  ){
+
+    candidateCode=clean;
+    candidateFormat=format;
+    candidateCount=1;
+    candidateLastAt=now;
+
+    progressBar.style.width='33.33%';
+
+    statusBox.textContent=
+      'VERIFICANDO CÓDIGO: 1 DE 3 LECTURAS.';
+
+    return;
+  }
+
+  candidateCount++;
+  candidateLastAt=now;
+
+  progressBar.style.width=
+    (candidateCount/REQUIRED_READS*100)+'%';
+
+  statusBox.textContent=
+    'VERIFICANDO CÓDIGO: '+
+    candidateCount+' DE 3 LECTURAS.';
+
+  if(candidateCount<REQUIRED_READS)return;
+
+  const confirmedCode=candidateCode;
+  const confirmedFormat=candidateFormat;
+
+  // Limpiar candidato antes de procesar.
+  candidateCode='';
+  candidateFormat='';
+  candidateCount=0;
+  candidateLastAt=0;
+
+  progressBar.style.width='0%';
+
+  registerConfirmedCode(
+    confirmedCode,
+    confirmedFormat
+  );
+}
+
+
+/* =========================================
+   REGISTRO FINAL
+========================================= */
+
+function registerConfirmedCode(code,format){
+
+  const validation=validateBarcode(code,format);
+
+  if(!validation.valid){
+
+    statusBox.textContent=validation.message;
+    return;
+  }
+
+  // Bloqueo hasta que desaparezca el producto.
+  activeCode=code;
+  activeFormat=format;
+  lastDetectedAt=Date.now();
+
+  lastCodeBox.textContent=code;
+
+  showDetectedPopup(code);
+
+  // Un pitido solamente después de confirmar.
+  beep();
+
+  if(navigator.vibrate){
+    navigator.vibrate(100);
+  }
+
+  if(window.opener&&!window.opener.closed){
+
+    window.opener.postMessage({
+      type:'HOTBINS_BARCODE',
+      barcode:code
+    },'*');
+
+    statusBox.textContent=
+      'CÓDIGO VERIFICADO Y ENVIADO: '+code+
+      '. RETIRA EL PRODUCTO PARA CONTINUAR.';
+
+  }else{
+
+    statusBox.textContent=
+      'CÓDIGO VERIFICADO: '+code+
+      '. NO SE ENCONTRÓ LA VENTANA PRINCIPAL DE HOT BINS.';
+  }
+}
+
+
+/* =========================================
+   CONTROL DE AUSENCIA
+========================================= */
+
+function onCodeNotDetected(){
+
+  const now=Date.now();
+
+  if(
+    candidateCode&&
+    now-candidateLastAt>MAX_GAP_BETWEEN_READS_MS
+  ){
+
+    candidateCode='';
+    candidateFormat='';
+    candidateCount=0;
+    candidateLastAt=0;
+
+    progressBar.style.width='0%';
+
+    statusBox.textContent=
+      'VERIFICACIÓN REINICIADA. ESPERANDO CÓDIGO.';
+  }
+
+  if(
+    activeCode&&
+    now-lastDetectedAt>=ABSENCE_RESET_MS
+  ){
+
+    activeCode='';
+    activeFormat='';
+
+    statusBox.textContent=
+      'LISTO PARA EL SIGUIENTE PRODUCTO.';
+  }
+}
+
+
+/* =========================================
+   FLASH
+========================================= */
+
 function checkFlashSupport(){
+
   flashAvailable=false;
   flashOn=false;
 
   flashButton.classList.remove('on');
-  flashButton.textContent='🔦 ENCENDER FLASH';
-  flashButton.style.display='block';
 
   try{
-    if(scanner&&typeof scanner.getRunningTrackCapabilities==='function'){
-      const c=scanner.getRunningTrackCapabilities();
-      flashAvailable=!!(c&&c.torch);
+
+    if(
+      scanner&&
+      typeof scanner.getRunningTrackCapabilities==='function'
+    ){
+
+      const capabilities=
+        scanner.getRunningTrackCapabilities();
+
+      flashAvailable=!!(
+        capabilities&&capabilities.torch
+      );
     }
+
   }catch(e){
+
     flashAvailable=false;
   }
 
+  flashButton.style.display='block';
   flashButton.disabled=!flashAvailable;
 
   flashButton.textContent=flashAvailable
@@ -242,21 +952,27 @@ function checkFlashSupport(){
 }
 
 async function toggleFlash(){
+
   if(!scannerRunning||!scanner)return;
 
   if(!flashAvailable){
-    statusBox.textContent='Este celular o navegador no permite controlar el flash desde el escáner.';
+
+    statusBox.textContent=
+      'ESTE DISPOSITIVO NO PERMITE CONTROLAR EL FLASH DESDE EL NAVEGADOR.';
+
     return;
   }
 
   const next=!flashOn;
 
   try{
+
     await scanner.applyVideoConstraints({
       advanced:[{torch:next}]
     });
 
     flashOn=next;
+
     flashButton.textContent=flashOn
       ?'🔦 APAGAR FLASH'
       :'🔦 ENCENDER FLASH';
@@ -264,142 +980,80 @@ async function toggleFlash(){
     flashButton.classList.toggle('on',flashOn);
 
     statusBox.textContent=flashOn
-      ?'FLASH ENCENDIDO. ESCANEO CONTINUO ACTIVO.'
-      :'FLASH APAGADO. ESCANEO CONTINUO ACTIVO.';
+      ?'FLASH ENCENDIDO.'
+      :'FLASH APAGADO.';
 
   }catch(e){
-    statusBox.textContent='No se pudo cambiar el flash. Comprueba que tu cámara permita usar la linterna.';
-  }
-}
-
-// Identifica si el formato detectado es QR.
-function isQrFormat(decodedResult){
-  try{
-    const formatName=decodedResult.result.format.formatName;
-    return String(formatName).toUpperCase().includes('QR');
-  }catch(e){
-    return false;
-  }
-}
-
-// Procesa el código detectado.
-function onCodeDetected(code,decodedResult){
-
-  if(code===null||code===undefined||String(code).length===0)return;
-
-  const clean=String(code);
-  const now=Date.now();
-
-  lastDetectedAt=now;
-
-  if(clean===activeCode)return;
-
-  const mode=scanMode.value;
-  const isQR=isQrFormat(decodedResult);
-
-  // Validación exclusiva para códigos lineales.
-  if(mode==='linear'||(mode==='all'&&!isQR)){
-
-    if(!/^[0-9]+$/.test(clean)){
-      statusBox.textContent='CÓDIGO RECHAZADO: los códigos de barras deben contener solamente números.';
-      return;
-    }
-
-    const expectedLength=Number(barcodeDigits.value);
-
-    if(!Number.isInteger(expectedLength)||expectedLength<1||expectedLength>30){
-      statusBox.textContent='CONFIGURA PRIMERO LA CANTIDAD DE DÍGITOS DEL CÓDIGO.';
-      return;
-    }
-
-    if(clean.length!==expectedLength){
-      const accept=window.confirm(
-        'El código detectado tiene '+clean.length+
-        ' dígitos, pero configuraste '+expectedLength+
-        '.\\n\\nCódigo: '+clean+
-        '\\n\\n¿Deseas aceptar este código excepcional?'
-      );
-
-      if(!accept){
-        statusBox.textContent='CÓDIGO RECHAZADO. Continúa escaneando.';
-        return;
-      }
-    }
-  }
-
-  // El código se bloquea solamente después de validarlo.
-  activeCode=clean;
-
-  lastCodeBox.textContent=clean;
-  showDetectedPopup(clean);
-
-  statusBox.textContent='CÓDIGO DETECTADO: '+clean;
-
-  beep();
-
-  if(navigator.vibrate)navigator.vibrate(100);
-
-  if(window.opener&&!window.opener.closed){
-
-    window.opener.postMessage({
-      type:'HOTBINS_BARCODE',
-      barcode:clean
-    },'*');
 
     statusBox.textContent=
-      'CÓDIGO ENVIADO: '+clean+
-      '. Retira y vuelve a presentar el producto para contar otra unidad.';
-
-  }else{
-
-    statusBox.textContent=
-      'CÓDIGO LEÍDO: '+clean+
-      '. NO SE ENCONTRÓ LA VENTANA PRINCIPAL DE HOT BINS.';
+      'NO SE PUDO CAMBIAR EL FLASH EN ESTE DISPOSITIVO.';
   }
 }
 
-function onCodeNotDetected(){
 
-  if(activeCode&&Date.now()-lastDetectedAt>=ABSENCE_RESET_MS){
-    activeCode='';
-    statusBox.textContent='LISTO PARA EL SIGUIENTE PRODUCTO.';
-  }
-}
+/* =========================================
+   INICIO DE CÁMARA
+========================================= */
 
-// Iniciar cámara.
 async function startCamera(){
 
-  if(scannerRunning)return;
+  if(scannerRunning||scannerStarting)return;
 
   const mode=scanMode.value;
 
   if(mode!=='qr'){
+
     const digits=Number(barcodeDigits.value);
 
-    if(!Number.isInteger(digits)||digits<1||digits>30){
-      statusBox.textContent='DIGITA UNA CANTIDAD VÁLIDA DE DÍGITOS ANTES DE INICIAR.';
+    if(
+      !Number.isInteger(digits)||
+      digits<1||
+      digits>30
+    ){
+
+      statusBox.textContent=
+        'INGRESA UNA CANTIDAD VÁLIDA DE DÍGITOS.';
+
       barcodeDigits.focus();
       return;
     }
   }
 
+  scannerStarting=true;
+  startButton.disabled=true;
+
   try{
 
-    statusBox.textContent='Iniciando cámara trasera...';
+    statusBox.textContent='PREPARANDO CÁMARA...';
 
     if(!window.Html5Qrcode){
-      throw new Error('No se pudo cargar el lector de códigos.');
+      throw new Error('NO SE PUDO CARGAR EL LECTOR.');
     }
+
+    if(!navigator.mediaDevices||
+       !navigator.mediaDevices.getUserMedia){
+
+      throw new Error(
+        'ESTE NAVEGADOR NO PERMITE ACCEDER A LA CÁMARA. ABRE EL ENLACE EN CHROME O UN NAVEGADOR COMPATIBLE.'
+      );
+    }
+
+    const config=getDeviceConfiguration();
 
     let selectedFormats;
 
     if(mode==='qr'){
+
       selectedFormats=[
         Html5QrcodeSupportedFormats.QR_CODE
       ];
+
     }else if(mode==='linear'){
+
       selectedFormats=linearFormats;
+
     }else{
+
       selectedFormats=getAllFormats();
     }
 
@@ -410,13 +1064,23 @@ async function startCamera(){
       verbose:false
     });
 
+    // Cámara trasera preferida.
     await scanner.start(
       {facingMode:'environment'},
       {
-        fps:20,
+        fps:config.fps,
         qrbox:(width,height)=>({
-          width:Math.max(220,Math.min(width-20,380)),
-          height:Math.max(100,Math.min(height-20,190))
+
+          width:Math.max(
+            200,
+            Math.min(width-20,config.qrSize)
+          ),
+
+          height:Math.max(
+            100,
+            Math.min(height-20,180)
+          )
+
         }),
         aspectRatio:1.777
       },
@@ -425,16 +1089,13 @@ async function startCamera(){
     );
 
     scannerRunning=true;
+    scannerStarting=false;
 
     checkFlashSupport();
-
-    const modeText=
-      mode==='qr'?'LECTURA EXCLUSIVA DE QR':
-      mode==='linear'?'LECTURA DE BARRAS LINEALES':
-      'LECTURA UNIVERSAL DE CÓDIGOS';
+    showDeviceConfiguration();
 
     statusBox.textContent=
-      modeText+'. CÁMARA ACTIVA.';
+      'CÁMARA ACTIVA. VERIFICACIÓN DE TRES LECTURAS.';
 
     startButton.style.display='none';
     stopButton.style.display='block';
@@ -444,27 +1105,54 @@ async function startCamera(){
 
   }catch(error){
 
+    scannerRunning=false;
+    scannerStarting=false;
+
     readerBox.classList.remove('active');
 
-    statusBox.textContent=
-      'ERROR DE CÁMARA: '+(error.message||String(error));
+    let message=error.message||String(error);
 
-    scannerRunning=false;
+    if(error.name==='NotAllowedError'){
+      message=
+        'PERMISO DE CÁMARA DENEGADO. REVISA LOS PERMISOS DEL NAVEGADOR Y EL ACCESO GENERAL A LA CÁMARA.';
+    }
+
+    if(error.name==='NotFoundError'){
+      message=
+        'NO SE ENCONTRÓ UNA CÁMARA DISPONIBLE.';
+    }
+
+    if(error.name==='NotReadableError'){
+      message=
+        'LA CÁMARA ESTÁ OCUPADA POR OTRA APLICACIÓN O NO SE PUEDE INICIAR.';
+    }
+
+    statusBox.textContent='ERROR DE CÁMARA: '+message;
+
+    if(scanner){
+
+      try{
+        if(scanner.isScanning){
+          await scanner.stop();
+        }
+      }catch(e){}
+
+      scanner=null;
+    }
 
     startButton.style.display='block';
     stopButton.style.display='none';
     flashButton.style.display='none';
+    startButton.disabled=false;
 
-    if(scanner){
-      try{
-        if(scanner.isScanning)await scanner.stop();
-      }catch(e){}
-      scanner=null;
-    }
   }
 }
 
-// Detener cámara.
+
+/* =========================================
+   DETENER CÁMARA
+========================================= */
+
 async function stopCamera(){
 
   try{
@@ -474,12 +1162,24 @@ async function stopCamera(){
     }
 
     scannerRunning=false;
+    scannerStarting=false;
+
     flashOn=false;
     flashAvailable=false;
+
     activeCode='';
+    activeFormat='';
     lastDetectedAt=0;
 
+    candidateCode='';
+    candidateFormat='';
+    candidateCount=0;
+    candidateLastAt=0;
+
+    progressBar.style.width='0%';
+
     readerBox.classList.remove('active');
+
     scanPopup.classList.remove('show');
 
     flashButton.style.display='none';
@@ -489,6 +1189,8 @@ async function stopCamera(){
     statusBox.textContent='CÁMARA DETENIDA.';
 
     startButton.style.display='block';
+    startButton.disabled=false;
+
     stopButton.style.display='none';
 
     scanMode.disabled=false;
@@ -497,14 +1199,23 @@ async function stopCamera(){
     scanner=null;
 
   }catch(e){
-    statusBox.textContent='No se pudo detener la cámara.';
+
+    statusBox.textContent=
+      'NO SE PUDO DETENER LA CÁMARA.';
   }
 }
 
-// Configuración inicial.
+
+/* =========================================
+   INICIALIZACIÓN
+========================================= */
+
 updateScanMode();
+showDeviceConfiguration();
+
 flashButton.style.display='none';
 
 </script>
+
 </body>
 </html>
